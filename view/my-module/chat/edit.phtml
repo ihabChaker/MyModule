@@ -1,0 +1,11 @@
+<?php
+$this->headTitle('Edit Chat');
+?>
+
+<h2>Edit Chat</h2>
+
+<?php echo $this->form($form); ?>
+
+<div class="form-actions">
+    <a href="<?php echo $this->url('admin/mymodule-chat/show', ['id' => $chat->id()]); ?>" class="button">Cancel</a>
+</div>
