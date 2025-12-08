@@ -15,20 +15,6 @@ class Module extends AbstractModule
         return include __DIR__ . '/config/module.config.php';
     }
 
-    public function install(\Laminas\ServiceManager\ServiceLocatorInterface $serviceLocator)
-    {
-        $connection = $serviceLocator->get('Omeka\Connection');
-        $sql = file_get_contents(__DIR__ . '/data/install.sql');
-        $connection->exec($sql);
-    }
-
-    public function uninstall(\Laminas\ServiceManager\ServiceLocatorInterface $serviceLocator)
-    {
-        $connection = $serviceLocator->get('Omeka\Connection');
-        $connection->exec('DROP TABLE IF EXISTS mymodule_message');
-        $connection->exec('DROP TABLE IF EXISTS mymodule_chat');
-    }
-
     public function getConfigForm(PhpRenderer $renderer)
     {
         $settings = $this->getServiceLocator()->get('Omeka\Settings');

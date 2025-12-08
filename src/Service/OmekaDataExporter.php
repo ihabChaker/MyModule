@@ -19,13 +19,17 @@ class OmekaDataExporter
      */
     public function exportItemAsDocument($item, $resourceType)
     {
-        $title = $item->displayTitle() ?: 'Untitled';
+        $originalTitle = $item->displayTitle() ?: 'Untitled';
+        $itemId = $item->id();
         $data = [];
 
         // Add basic metadata
-        $data['id'] = $item->id();
+        $data['id'] = $itemId;
         $data['type'] = $resourceType;
         $data['url'] = $item->apiUrl();
+        
+        // Create reference ID
+        $data['reference'] = sprintf('%s-%d', strtoupper($resourceType), $itemId);
 
         // Extract all property values
         $values = $item->values();
@@ -43,14 +47,17 @@ class OmekaDataExporter
         }
 
         // Build content based on resource type
-        $content = $this->buildContent($resourceType, $title, $data);
+        $content = $this->buildContent($resourceType, $originalTitle, $data);
 
         if (empty($content)) {
             return null;
         }
 
+        // Create enhanced title with [TYPE-ID] prefix
+        $enhancedTitle = sprintf('[%s-%d] %s', strtoupper($resourceType), $itemId, $originalTitle);
+
         return [
-            'title' => $title,
+            'title' => $enhancedTitle,
             'content' => $content,
         ];
     }
@@ -104,8 +111,15 @@ class OmekaDataExporter
             }
         }
 
-        // Build human-readable text
-        $text = "# Recipe: $title\n\n";
+        // Build human-readable text with reference header
+        $text = "---\n";
+        $text .= "**REFERENCE:** {$data['reference']}\n";
+        $text .= "**TYPE:** Recipe\n";
+        $text .= "**OMEKA ID:** {$data['id']}\n";
+        $text .= "**URL:** {$data['url']}\n";
+        $text .= "---\n\n";
+        
+        $text .= "# Recipe: $title\n\n";
 
         if (isset($json['description'])) {
             $text .= "## Description\n{$json['description']}\n\n";
@@ -172,7 +186,14 @@ class OmekaDataExporter
             }
         }
 
-        $text = "# Ingredient: $title\n\n";
+        $text = "---\n";
+        $text .= "**REFERENCE:** {$data['reference']}\n";
+        $text .= "**TYPE:** Ingredient\n";
+        $text .= "**OMEKA ID:** {$data['id']}\n";
+        $text .= "**URL:** {$data['url']}\n";
+        $text .= "---\n\n";
+        
+        $text .= "# Ingredient: $title\n\n";
 
         if (isset($json['description'])) {
             $text .= "{$json['description']}\n\n";
@@ -216,7 +237,14 @@ class OmekaDataExporter
             }
         }
 
-        $text = "# User: $title\n\n";
+        $text = "---\n";
+        $text .= "**REFERENCE:** {$data['reference']}\n";
+        $text .= "**TYPE:** User\n";
+        $text .= "**OMEKA ID:** {$data['id']}\n";
+        $text .= "**URL:** {$data['url']}\n";
+        $text .= "---\n\n";
+        
+        $text .= "# User: $title\n\n";
 
         if (isset($json['firstName']) && isset($json['lastName'])) {
             $text .= "**Name:** {$json['firstName']} {$json['lastName']}\n";
